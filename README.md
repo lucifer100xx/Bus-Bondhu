@@ -13,10 +13,33 @@ A Bangla-first Dhaka city bus guide for newcomers: which bus to take, where to b
 - Fares are expectations only — আনুমানিক, শুধু ধারণা; minimum fare ৳10 for everyone including students
 - Area/landmark search (Dhanmondi, Puran Dhaka, Uttara sectors, Bashundhara City vs residential area)
 
-## Data notes
+## Project structure
 
-Data collected and cross-checked from public sources (Bus Mama, DhakaBusRoute, SmartRouteBD, KoyJabo, AllOfBD, news/gazette). Most sites copy an old 2021–23 lineage and sources conflict on some routes, so this is a best-effort guide with conflicts noted — not an official dataset. Routes can change; ask before boarding.
+```
+index.html                  Page markup; links the CSS/JS below
+css/style.css               All styles, including the 3 themes
+js/data.js                  Bus routes, stops, places, fare rates (data only)
+js/app.js                   Search, map and UI logic
+assets/leaflet.css          Leaflet 1.9.4 styles (vendored)
+assets/leaflet.js           Leaflet 1.9.4 (vendored)
+assets/favicon.webp         Favicon / social preview image
+assets/theme-cream-bus-hero.webp   Hero artwork, ঢাকার বাস (cream) theme
+assets/theme-dark-map.webp         Hero artwork, Dark theme
+```
+
+To update bus data, edit `js/data.js` only. To change design, edit `css/style.css`.
 
 ## Run
 
-Open `index.html` in a browser. Single self-contained file; map tiles and fonts load from the internet when available.
+Serve the folder with any static server, then open it in a browser:
+
+```bash
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Opening `index.html` directly also works in most browsers. Map tiles and Bangla fonts load from the internet when available; everything else is local.
+
+## Data notes
+
+Data collected and cross-checked from public sources (Bus Mama, DhakaBusRoute, SmartRouteBD, KoyJabo, AllOfBD, news/gazette). Most sites copy an old 2021–23 lineage and sources conflict on some routes, so this is a best-effort guide with conflicts noted — not an official dataset. Routes can change; ask before boarding.

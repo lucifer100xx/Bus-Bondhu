@@ -380,9 +380,9 @@ html[data-theme="cream"] .panel h3,html[data-theme="cream"] .tip h3,
 html[data-theme="cream"] .place-card h3,html[data-theme="cream"] .area-btn b{color:#571c0e}
 html[data-theme="cream"] .bus-name{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;color:#571c0e}
 html[data-theme="cream"] .bus-ico{background:#ffe3d3;color:#d93d0d}
-html[data-theme="cream"] .cards .card:nth-child(4n+2) .bus-ico:not(.ac):not(.women){background:#dff3ef;color:#087f78}
-html[data-theme="cream"] .cards .card:nth-child(4n+3) .bus-ico:not(.ac):not(.women){background:#fff0cf;color:#a86e00}
-html[data-theme="cream"] .cards .card:nth-child(4n) .bus-ico:not(.ac):not(.women){background:#ffe7d6;color:#c93a0d}
+html[data-theme="cream"] .cards .card-wrap:nth-child(4n+2) .bus-ico:not(.ac):not(.women){background:#dff3ef;color:#087f78}
+html[data-theme="cream"] .cards .card-wrap:nth-child(4n+3) .bus-ico:not(.ac):not(.women){background:#fff0cf;color:#a86e00}
+html[data-theme="cream"] .cards .card-wrap:nth-child(4n) .bus-ico:not(.ac):not(.women){background:#ffe7d6;color:#c93a0d}
 html[data-theme="cream"] .bus-ico.ac{background:#e3ddff;color:#6d3bd1}
 html[data-theme="cream"] .bus-ico.women{background:#ffe0ec;color:#c2255c}
 html[data-theme="cream"] .fare b{color:var(--green);font-family:"Baloo Da 2","Hind Siliguri",sans-serif}
@@ -731,7 +731,7 @@ html[data-theme="dark"] .ss-inner button{color:var(--green)}
   .ss-count{display:none}
 }
 @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.cards .card{animation:cardIn .32s ease both}
+.cards .card-wrap{animation:cardIn .32s ease both}
 .overlay.open .sheet{animation:sheetIn .28s ease}
 @keyframes sheetIn{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
 @media(min-width:760px){
@@ -739,7 +739,7 @@ html[data-theme="dark"] .ss-inner button{color:var(--green)}
   @keyframes sheetInD{from{transform:translate(-50%,26px);opacity:.6}to{transform:translate(-50%,0);opacity:1}}
 }
 @media (prefers-reduced-motion: reduce){
-  .cards .card,.overlay.open .sheet,.theme-menu.open{animation:none}
+  .cards .card-wrap,.overlay.open .sheet,.theme-menu.open{animation:none}
   .sticky-summary,.back-top,.theme-fab{transition:none}
   html{scroll-behavior:auto}
 }
@@ -826,3 +826,42 @@ html[data-theme="dark"] .near-stop .ns-go{color:var(--green)}
 .near-note{margin:12px 2px 0;font-size:13px;color:var(--muted);line-height:1.6}
 .map-user-dot{width:20px;height:20px;border-radius:50%;background:#1a73e8;border:3.5px solid #fff;
   box-shadow:0 2px 10px rgba(0,0,0,.45)}
+
+/* ===== ভুল জানান (report error) ===== */
+.card-wrap{display:flex;flex-direction:column;gap:8px;min-width:0}
+.card-wrap .card{flex:1}
+.report-btn{align-self:flex-start;background:transparent;border:1.5px dashed var(--line);
+  color:var(--muted);border-radius:999px;padding:7px 15px;font-weight:700;font-size:14px;
+  cursor:pointer;min-height:40px}
+.report-btn:hover,.report-btn:active{border-color:var(--amber);color:var(--ink);background:var(--amber-soft)}
+.plan .report-btn{margin-top:12px}
+.footer-report{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 18px;color:var(--ink);font-size:15px}
+.footer-report .report-btn{margin-left:8px;vertical-align:middle}
+.report-overlay{z-index:60}
+.report-overlay[hidden]{display:none}
+.report-sheet{position:absolute;left:0;right:0;bottom:0;top:6%;background:var(--bg);
+  border-radius:28px 28px 0 0;overflow:auto;padding:0 18px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:760px){.report-sheet{left:50%;right:auto;width:560px;transform:translateX(-50%);top:8%;bottom:auto;max-height:86%;border-radius:28px}}
+.report-head h2{font-size:24px}
+.report-context{background:var(--amber-soft);border-radius:14px;padding:11px 13px;
+  margin:14px 0 4px;line-height:1.65;font-size:15px}
+.report-label{display:block;font-weight:700;margin:16px 0 7px}
+.report-input{width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--card);
+  color:var(--ink);padding:12px 14px;font:inherit;font-size:16px;outline:none}
+.report-input:focus{border-color:var(--green)}
+textarea.report-input{resize:vertical;line-height:1.6}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.report-send{flex:1;min-width:180px;text-align:center;background:var(--green);color:var(--on-accent,#fff);
+  border-radius:999px;padding:13px 18px;font-weight:700;font-size:17px;text-decoration:none;
+  display:grid;place-items:center;min-height:50px}
+.report-copy{flex:1;min-width:180px;background:var(--card);border:1.5px solid var(--green);
+  color:var(--green-d);border-radius:999px;padding:13px 18px;font-weight:700;font-size:16px;cursor:pointer}
+@media(prefers-color-scheme:dark){.report-copy{color:var(--green)}}
+html[data-theme="dark"] .report-copy{color:var(--green)}
+html[data-theme="dark"] .report-sheet,html[data-theme="dark"] .report-head{background:#04170e}
+html[data-theme="cream"] .report-sheet,html[data-theme="cream"] .report-head{background:#fff6e6}
+html[data-theme="cream"] .report-copy{background:#fff0cf;border-color:#f0c98a;color:#571c0e}
+.report-msg{color:var(--green-d);font-weight:700;min-height:1.4em;margin:12px 0 0}
+@media(prefers-color-scheme:dark){.report-msg{color:var(--green)}}
+html[data-theme="dark"] .report-msg{color:var(--green)}

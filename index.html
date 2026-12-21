@@ -353,6 +353,8 @@ var m=document.getElementById('themeColor');if(m)m.setAttribute('content',meta[t
   </section>
 
   <footer>
+    <p class="footer-report"><b>কোনো তথ্য ভুল মনে হচ্ছে?</b> রুট, স্টপেজ বা ভাড়ায় ভুল দেখলে জানান — ঠিক করে দেওয়া হবে।
+    <button type="button" class="report-btn" id="footerReportBtn">⚑ ভুল জানান</button></p>
     <p class="footer-brand"><b>বাসবন্ধু</b> <span>(BusBondhu)</span> — ঢাকায় নতুন? বাসবন্ধু পথ দেখাবে।</p>
     <p><b>তথ্যের নোট:</b> ঢাকার বাসের কোনো একক অফিসিয়াল তালিকা প্রকাশ্যে নেই। ২০ ডিসেম্বর ২০২৬-এ সব পরিচিত ওয়েবসাইট (BusMama-র ১৮৪টি সার্ভিসের তালিকা, DhakaBusRoute, SmartRouteBD, Murir Tin-এর বিআরটিএ ভাড়া চার্ট, KoyJabo, AllOfBD) আর সংবাদ প্রতিবেদন মিলিয়ে এই তথ্য সাজানো হয়েছে। অনেক ওয়েবসাইট একই পুরনো (২০২১–২৩) তালিকা থেকে নেওয়া, তাই মিল মানেই সবসময় যাচাই নয়। যেখানে সূত্রে মতভেদ আছে — ভিক্টর ক্লাসিকের পথ (রামপুরা হয়ে দিয়াবাড়ী নাকি মহাখালী হয়ে আব্দুল্লাহপুর), বিহঙ্গের শেষ স্টপেজ (আজিমপুর নাকি নতুন বাজার), পিংক বাসের শেষ স্টপেজ, ফ্র্যাঞ্চাইজি বাসের সংখ্যা — সেখানে বেশি সমর্থিত তথ্যটি দেওয়া হয়েছে আর সতর্কতা লিখে দেওয়া হয়েছে: <b>রুট বদলাতে পারে, ওঠার আগে জিজ্ঞেস করে নিন।</b> কত মিনিট পরপর বাস আসে, লাইভ বাস কোথায় আছে — এসবের নির্ভরযোগ্য তথ্য কোথাও পাওয়া যায়নি। ভাড়া ২২ সেপ্টেম্বর ২০২৬-এর গেজেট (সিটি বাস ৳২.৭০/কিমি, ছাত্র হলেও সর্বনিম্ন ৳১০) অনুযায়ী <b>আনুমানিক — শুধু ধারণা, আসল ভাড়া বাসে উঠে নিশ্চিত করুন</b>; পিংক/এসি/এক্সপ্রেসওয়ে বাসের ভাড়া অপারেটর/চার্ট অনুযায়ী বলে পরিসরে দেখানো হয়েছে।</p>
     <p>* উপরের সংখ্যা রুটের <b>তালিকার</b> সংখ্যা — এর মধ্যে ফ্র্যাঞ্চাইজিতে বদলে যাওয়া পুরনো রুট (প্রজাপতি, পরিস্থান, বিকাশ, দিশারী, তানজিল, রজনীগন্ধা, মালঞ্চ, সময়) আর সূত্রে মতভেদ থাকা রুটও আছে; সেগুলো কার্ডে আলাদা করে চিহ্নিত এবং খোঁজের ফলাফলে নিচের দিকে রাখা হয়। এই গাইড <b>best-effort</b> — “যাচাই করা” নয়; প্রতিটি রুটের অবস্থা, সূত্র আর শেষ মিলিয়ে দেখার তারিখ (২১ ডিসেম্বর ২০২৬) রুটের বিস্তারিততে দেওয়া আছে। যেখানে শুধু প্রধান স্টপেজ জানা, সেখানে “শুধু প্রধান স্টপেজ দেওয়া” লেখা থাকে আর ভাড়া/সময় পরিসরে দেখানো হয়।</p>
@@ -399,6 +401,32 @@ var m=document.getElementById('themeColor');if(m)m.setAttribute('content',meta[t
       <button class="close" id="closeSheet" aria-label="বন্ধ করুন">✕</button>
     </div>
     <div id="sheetBody"></div>
+  </div>
+</div>
+
+<div class="overlay report-overlay" id="reportOverlay" role="dialog" aria-modal="true" aria-labelledby="reportTitle" hidden>
+  <div class="report-sheet">
+    <div class="sheet-head report-head">
+      <div><h2 id="reportTitle">⚑ ভুল জানান</h2>
+      <div class="bus-en">রুট, স্টপেজ বা ভাড়ায় ভুল দেখলে এখান থেকে জানান।</div></div>
+      <button class="close" id="closeReport" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <p class="report-context" id="reportContext"></p>
+    <label class="report-label" for="reportType">কী ভুল?</label>
+    <select class="report-input" id="reportType">
+      <option value="রুট ভুল">রুট ভুল (বাস এই পথে যায় না / রুট বদলে গেছে)</option>
+      <option value="স্টপেজ ভুল">স্টপেজ ভুল (স্টপেজ নেই / নাম বা ক্রম ভুল)</option>
+      <option value="ভাড়া ভুল">ভাড়া ভুল</option>
+      <option value="অন্য ভুল">অন্য ভুল</option>
+    </select>
+    <label class="report-label" for="reportDetails">বিস্তারিত লিখুন</label>
+    <textarea class="report-input" id="reportDetails" rows="4" placeholder="যেমন: এই বাস এখন আর ফার্মগেট হয়ে যায় না, মহাখালী হয়ে যায়।"></textarea>
+    <div class="report-actions">
+      <a class="report-send" id="reportMailBtn" href="#">✉ ইমেইলে পাঠান</a>
+      <button type="button" class="report-copy" id="reportCopyBtn">রিপোর্ট কপি করুন</button>
+    </div>
+    <p class="report-msg" id="reportMsg" role="status" aria-live="polite"></p>
+    <p class="note">ইমেইল অ্যাপ না থাকলে “রিপোর্ট কপি করুন” চেপে Messenger/WhatsApp-এ পেস্ট করে পাঠাতে পারবেন। পাঠানোর ঠিকানা: me.contact.pranto@gmail.com। এই ফর্মে লেখা কিছুই এই সাইটে সেভ হয় না — শুধু আপনার ইমেইল/কপি দিয়েই পাঠানো হয়।</p>
   </div>
 </div>
 

@@ -1101,7 +1101,7 @@ function renderResults(){
       var board=stops[r.i],dest=stops[r.j],mid=[],step=r.j>r.i?1:-1;
       for(var k=r.i+step;k!==r.j;k+=step) mid.push(bnStop(stops[k]));
       var viaTxt=mid.length?'মাঝে: '+mid.slice(0,4).join(', ')+(mid.length>4?' … আরও '+bnNum(mid.length-4)+'টি স্টপেজ':''):'পরের স্টপেজেই নামতে পারবেন';
-      return '<button type="button" class="card'+(m.women?' women-card':'')+'" style="animation-delay:'+Math.min(n,8)*45+'ms" data-bus="'+r.idx+'" data-i="'+r.i+'" data-j="'+r.j+'" aria-label="'+esc(r.bus[0])+(m.women?' — শুধু নারীদের জন্য, পুরুষ যাত্রী উঠতে পারবেন না':'')+'">'
+      return '<div class="card-wrap" style="animation-delay:'+Math.min(n,8)*45+'ms"><button type="button" class="card'+(m.women?' women-card':'')+'" data-bus="'+r.idx+'" data-i="'+r.i+'" data-j="'+r.j+'" aria-label="'+esc(r.bus[0])+(m.women?' — শুধু নারীদের জন্য, পুরুষ যাত্রী উঠতে পারবেন না':'')+'">'
         +(m.women?womenBannerHtml('পিংক বাস — পুরুষ যাত্রী উঠতে পারবেন না · প্রতি রুটে বাস মাত্র একটি'):'')
         +'<div class="card-top">'+busIcoHtml(r.bus)+'<div class="card-name"><div class="bus-name">'+esc(r.bus[0])+'</div>'+badgesHtml(r.bus)+'</div>'
         +'<div class="fare"><b>'+fareLabel(est,r.bus)+'</b><small>'+fareSub(r.bus)+'</small></div></div>'
@@ -1115,7 +1115,9 @@ function renderResults(){
         +(m.status==='superseded'?'<div class="warn">এই পুরনো রুটটি ফ্র্যাঞ্চাইজি রুটে বদলে গেছে বলে জানা যায় — এখন <b>'+esc(m.supersededBy)+'</b> চলার কথা। পুরনো নামের বাস নাও পেতে পারেন, ওঠার আগে জিজ্ঞেস করে নিন।</div>':'')
         +(m.warn?'<div class="warn">'+esc(m.warn)+'</div>':'')
         +(m.fareUncertain?'<div class="warn">এলিভেটেড এক্সপ্রেসওয়ে দিয়ে যায়। ভাড়া অপারেটর/চার্ট অনুযায়ী — ওঠার আগে জিজ্ঞেস করে নিন।</div>':'')
-        +'</button>';
+        +'</button>'
+        +reportBtnHtml({bus:r.bus[0],from:bnStop(board),to:bnStop(dest)})
+        +'</div>';
     };
     var gHtml=areaNote;
     if(!general.length && pink.length && resultType!=='women')
@@ -1193,6 +1195,106 @@ function fallbackCopy(text){
   document.body.removeChild(ta);
 }
 
+/* ===== ভুল জানান (report error): mailto + কপি fallback, কোনো তথ্য সেভ হয় না =====
+   Static site, তাই রিপোর্ট সরাসরি মালিকের ইমেইলে যায় (mailto, আগে থেকে সাজানো
+   বাংলা লেখাসহ)। ইমেইল অ্যাপ না থাকলে একই লেখা কপি করে Messenger/WhatsApp-এ
+   পেস্ট করা যাবে। */
+var REPORT_EMAIL='me.contact.pranto@gmail.com';
+var reportCtx=null,reportLastFocused=null;
+function reportBtnHtml(ctx){
+  return '<button type="button" class="report-btn" data-report="1"'
+    +' data-rbus="'+esc(ctx.bus||'')+'" data-rfrom="'+esc(ctx.from||'')+'"'
+    +' data-rto="'+esc(ctx.to||'')+'" data-rextra="'+esc(ctx.extra||'')+'"'
+    +' aria-label="এই তথ্যে ভুল থাকলে জানান">⚑ ভুল জানান</button>';
+}
+function bindReportButtons(scope){
+  if(!scope || !scope.querySelectorAll) return;
+  Array.prototype.forEach.call(scope.querySelectorAll('[data-report]'),function(btn){
+    if(btn.__reportBound) return; btn.__reportBound=true;
+    btn.addEventListener('click',function(e){
+      e.stopPropagation();
+      openReport({bus:btn.getAttribute('data-rbus')||'',
+        from:btn.getAttribute('data-rfrom')||'',
+        to:btn.getAttribute('data-rto')||'',
+        extra:btn.getAttribute('data-rextra')||''});
+    });
+  });
+}
+function buildReportText(ctx,type,details){
+  ctx=ctx||{};
+  var lines=['বাসবন্ধু (BusBondhu) — ভুল রিপোর্ট','ভুলের ধরন: '+(type||'অন্য ভুল')];
+  if(ctx.bus) lines.push('বাস/রুট: '+ctx.bus);
+  if(ctx.from||ctx.to) lines.push('কোথা থেকে → কোথায়: '+(ctx.from||'?')+' → '+(ctx.to||'?'));
+  if(ctx.extra) lines.push(ctx.extra);
+  lines.push('বিস্তারিত: '+((details||'').trim()||'(বিস্তারিত লেখা হয়নি)'));
+  if(typeof location!=='undefined' && location.href) lines.push('পেজ: '+location.href);
+  return lines.join('\n');
+}
+function reportMailtoHref(text){
+  return 'mailto:'+REPORT_EMAIL
+    +'?subject='+encodeURIComponent('বাসবন্ধু: ভুল রিপোর্ট')
+    +'&body='+encodeURIComponent(text);
+}
+function copyReportText(text,done){
+  if(typeof navigator!=='undefined' && navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function currentReportText(){
+  return buildReportText(reportCtx,
+    document.getElementById('reportType').value,
+    document.getElementById('reportDetails').value);
+}
+function refreshReportMail(){
+  document.getElementById('reportMailBtn').setAttribute('href',reportMailtoHref(currentReportText()));
+}
+function openReport(ctx){
+  reportCtx=ctx||{};
+  reportLastFocused=document.activeElement;
+  var parts=[];
+  if(reportCtx.bus) parts.push('<b>'+esc(reportCtx.bus)+'</b>');
+  if(reportCtx.from||reportCtx.to) parts.push(esc(reportCtx.from||'?')+' → '+esc(reportCtx.to||'?'));
+  document.getElementById('reportContext').innerHTML=parts.length
+    ? 'যে তথ্য নিয়ে জানাচ্ছেন: '+parts.join(' · ')
+    : 'কোন বাস/রুটে ভুল, বিস্তারিততে লিখে দিন।';
+  document.getElementById('reportMsg').textContent='';
+  refreshReportMail();
+  var ro=document.getElementById('reportOverlay');
+  ro.hidden=false; ro.className='overlay report-overlay open';
+  document.body.style.overflow='hidden';
+  document.getElementById('reportDetails').focus();
+}
+function closeReport(){
+  var ro=document.getElementById('reportOverlay');
+  if(!ro || ro.hidden) return;
+  ro.hidden=true; ro.className='overlay report-overlay';
+  var detailOpen=document.getElementById('overlay').className.indexOf('open')>-1;
+  if(!detailOpen) document.body.style.overflow='';
+  if(reportLastFocused && reportLastFocused.focus) reportLastFocused.focus();
+  reportLastFocused=null;
+}
+(function initReport(){
+  var ro=document.getElementById('reportOverlay');
+  if(!ro) return;
+  document.getElementById('closeReport').addEventListener('click',closeReport);
+  ro.addEventListener('click',function(e){ if(e.target===ro) closeReport(); });
+  document.getElementById('reportType').addEventListener('change',refreshReportMail);
+  document.getElementById('reportDetails').addEventListener('input',refreshReportMail);
+  document.getElementById('reportCopyBtn').addEventListener('click',function(){
+    copyReportText(currentReportText(),function(){
+      document.getElementById('reportMsg').textContent='কপি হয়েছে ✓ — এখন Messenger/WhatsApp-এ পেস্ট করে পাঠান।';
+    });
+  });
+  var footerBtn=document.getElementById('footerReportBtn');
+  if(footerBtn) footerBtn.addEventListener('click',function(){
+    var ctx={};
+    if(typeof lastSearch!=='undefined' && lastSearch)
+      ctx={from:lastSearch.fromInfo?lastSearch.fromInfo.label:bnStop(lastSearch.from),
+           to:lastSearch.toInfo?lastSearch.toInfo.label:bnStop(lastSearch.to)};
+    openReport(ctx);
+  });
+})();
+
 /* সরাসরি বাস না থাকলে বাস বদলে যাওয়ার পরিকল্পনা */
 var STOP_BUSES={};
 BUSES.forEach(function(b,idx){
@@ -1240,7 +1342,11 @@ function planHtml(legs,title){
   if(hasUncertain)
     html+='<div class="warn">এলিভেটেড এক্সপ্রেসওয়ের বাসের ভাড়া চার্ট অনুযায়ী — ওঠার আগে জিজ্ঞেস করে নিন।</div>';
   html+='<b>মোট ভাড়া (শুধু ধারণা): '+fareTotalLabel(legs)+'</b> — আসল ভাড়া বাসে উঠে নিশ্চিত করুন (প্রতিটি বাসে আলাদা ভাড়া, ছাত্র হলেও প্রতিবার সর্বনিম্ন ৳১০) · মোট সময় প্রায় '+fmtTime(lo+wait*5,hi+wait*15)
-    +' (বাস বদলানোর অপেক্ষাসহ)</div>';
+    +' (বাস বদলানোর অপেক্ষাসহ)'
+    +reportBtnHtml({bus:legs.map(function(l){return l.bus[0];}).join(' + '),
+      from:bnStop(legs[0].from),to:bnStop(legs[legs.length-1].to),
+      extra:'বাস বদলের পরিকল্পনা: '+legs.map(function(l,n){return bnNum(n+1)+') '+l.bus[0]+' ('+bnStop(l.from)+' → '+bnStop(l.to)+')';}).join('; ')})
+    +'</div>';
   return html;
 }
 /* একবার বদল: এলাকার সব স্টপেজ থেকে সেরা পরিকল্পনাগুলো (মানচিত্রেও একই হিসাব) */
@@ -1333,6 +1439,7 @@ function noDirectHtml(fromStops,toStops,type,heading){
 }
 
 function bindCards(scope){
+  bindReportButtons(scope);
   Array.prototype.forEach.call(scope.querySelectorAll('[data-bus]'),function(el){
     el.addEventListener('click',function(){
       openDetail(+el.getAttribute('data-bus'),
@@ -1501,7 +1608,8 @@ function renderDetail(){
   }
   html+='<button type="button" class="dir-btn" id="mapRouteBtn">মানচিত্রে এই রুট দেখুন</button> ';
   html+='<button type="button" class="dir-btn" id="copyDetailBtn">এই রুট কপি করুন</button> ';
-  html+='<button type="button" class="dir-btn" id="dirBtn">দিক উল্টান: '+esc(bnStop(stops[n-1]))+' → '+esc(bnStop(stops[0]))+'</button>';
+  html+='<button type="button" class="dir-btn" id="dirBtn">দিক উল্টান: '+esc(bnStop(stops[n-1]))+' → '+esc(bnStop(stops[0]))+'</button> ';
+  html+='<button type="button" class="dir-btn report-dir-btn" id="reportDetailBtn">⚑ ভুল জানান</button>';
   html+='<ol class="timeline'+(meta(b).women?' women-timeline':'')+'">'+stops.map(function(s,k){
     var cls=[],tag='';
     if(k===0||k===n-1) cls.push('end');
@@ -1538,6 +1646,15 @@ function renderDetail(){
       navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done();});
     else { fallbackCopy(text); done(); }
   });
+  document.getElementById('reportDetailBtn').addEventListener('click',function(){
+    var bb=BUSES[detailState.idx];
+    var st=detailState.reversed?bb[2].slice().reverse():bb[2];
+    var nn=st.length;
+    var a=detailState.i===null?st[0]:st[detailState.reversed?nn-1-detailState.i:detailState.i];
+    var c=detailState.j===null?st[nn-1]:st[detailState.reversed?nn-1-detailState.j:detailState.j];
+    openReport({bus:bb[0],from:bnStop(a),to:bnStop(c),
+      extra:'পুরো রুট: '+bnStop(st[0])+' ⇄ '+bnStop(st[nn-1])+' ('+bnNum(nn)+'টি স্টপেজ)'});
+  });
   document.getElementById('dirBtn').addEventListener('click',function(){
     detailState.reversed=!detailState.reversed; renderDetail();
     var sheet=overlay.querySelector('.sheet');
@@ -1554,7 +1671,11 @@ function closeDetail(){
 }
 document.getElementById('closeSheet').addEventListener('click',closeDetail);
 overlay.addEventListener('click',function(e){ if(e.target===overlay) closeDetail(); });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeDetail(); });
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape') return;
+  var ro=document.getElementById('reportOverlay');
+  if(ro && !ro.hidden) closeReport(); else closeDetail();
+});
 
 /* জনপ্রিয় রুটের চিপ */
 Array.prototype.forEach.call(document.querySelectorAll('.route-chip'),function(btn){

@@ -15,6 +15,7 @@ A Bangla-first Dhaka city bus guide for newcomers: which bus to take, where to b
 - Pink bus clearly marked women-only (শুধু নারীদের জন্য) everywhere
 - Fares are expectations only — আনুমানিক, শুধু ধারণা; minimum fare ৳10 for everyone including students
 - Area/landmark search (Dhanmondi, Puran Dhaka, Uttara sectors, Bashundhara City vs residential area)
+- "ভুল জানান" (report error) on result cards, transfer plans, route detail and footer: structured Bangla report via mailto to the owner, with copy-to-clipboard fallback for Messenger/WhatsApp; nothing is stored on the site
 - Installable PWA: offline app shell + route data (service worker), Bangla install prompt, offline indicator; favorites, recent searches and theme choice persist in localStorage
 
 ## Project structure

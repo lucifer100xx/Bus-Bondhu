@@ -3,7 +3,7 @@
    Bump CACHE_VERSION on every deploy that changes shell files. */
 'use strict';
 
-var CACHE_VERSION = 'v2';
+var CACHE_VERSION = 'v3';
 var SHELL_CACHE = 'busbondhu-shell-' + CACHE_VERSION;
 var RUNTIME_CACHE = 'busbondhu-runtime-' + CACHE_VERSION;
 var KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE];

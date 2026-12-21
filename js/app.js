@@ -745,13 +745,42 @@ POPULAR.forEach(function(p){
   chipsEl.appendChild(b);
 });
 
-/* আগের খোঁজ (এই সেশনেই থাকে) */
-var recent=[];
+/* ===== এই ডিভাইসে সেভ থাকে (localStorage): আগের খোঁজ, পছন্দের রুট, থিম =====
+   Private mode / storage বন্ধ থাকলে চুপচাপ আগের মতোই সেশনে চলবে। */
+var BB_KEYS={recent:'busbondhu.recent.v1',favorites:'busbondhu.favorites.v1',
+  theme:'busbondhu.theme.v1',installDismissed:'busbondhu.installDismissedAt.v1'};
+function bbStoreGet(key){
+  try{ return window.localStorage.getItem(key); }catch(e){ return null; }
+}
+function bbStoreSet(key,value){
+  try{ window.localStorage.setItem(key,value); }catch(e){ /* storage na thakle session-ei cholbe */ }
+}
+function bbLoadPairs(key,limit){
+  var raw=bbStoreGet(key),out=[],seen={};
+  if(!raw) return out;
+  try{
+    var parsed=JSON.parse(raw);
+    if(!Array.isArray(parsed)) return out;
+    parsed.forEach(function(r){
+      if(!Array.isArray(r)||r.length!==2) return;
+      if(typeof r[0]!=='string'||typeof r[1]!=='string') return;
+      if(!STOP_SET[r[0]]||!STOP_SET[r[1]]||r[0]===r[1]) return;
+      var id=r[0]+'\u0001'+r[1];
+      if(seen[id]) return;
+      seen[id]=1; out.push([r[0],r[1]]);
+    });
+  }catch(e){ return []; }
+  return out.slice(0,limit);
+}
+function bbSavePairs(key,pairs){ bbStoreSet(key,JSON.stringify(pairs)); }
+
+/* আগের খোঁজ (এই ডিভাইসে সেভ থাকে) */
+var recent=bbLoadPairs(BB_KEYS.recent,4);
 function renderRecent(){
   var el=document.getElementById('recentChips');
   if(!recent.length){ el.style.display='none'; return; }
   el.style.display='flex';
-  el.innerHTML='<span>আগের খোঁজ (এই সেশনে থাকবে):</span>';
+  el.innerHTML='<span>আগের খোঁজ (এই ডিভাইসে সেভ থাকে):</span>';
   recent.forEach(function(r){
     var b=document.createElement('button');
     b.className='chip'; b.type='button'; b.textContent=bnStop(r[0])+' → '+bnStop(r[1]);
@@ -765,12 +794,12 @@ function renderRecent(){
   });
 }
 
-var favorites=[];
+var favorites=bbLoadPairs(BB_KEYS.favorites,6);
 function renderFavorites(){
   var el=document.getElementById('favChips');
   if(!favorites.length){ el.style.display='none'; return; }
   el.style.display='flex';
-  el.innerHTML='<span>পছন্দের রুট (এই সেশনে থাকবে):</span>';
+  el.innerHTML='<span>পছন্দের রুট (এই ডিভাইসে সেভ থাকে):</span>';
   favorites.forEach(function(r){
     var b=document.createElement('button');
     b.className='chip'; b.type='button'; b.textContent='★ '+bnStop(r[0])+' → '+bnStop(r[1]);
@@ -783,6 +812,8 @@ function renderFavorites(){
     el.appendChild(b);
   });
 }
+renderRecent();
+renderFavorites();
 document.getElementById('swapBtn').addEventListener('click',function(){
   var f=document.getElementById('fromInput'),t=document.getElementById('toInput');
   var tmp=f.value; f.value=t.value; t.value=tmp;
@@ -862,7 +893,7 @@ function doSearch(){
   }
   /* আগের খোঁজে যোগ */
   recent=recent.filter(function(r){return !(r[0]===from&&r[1]===to);});
-  recent.unshift([from,to]); recent=recent.slice(0,4); renderRecent();
+  recent.unshift([from,to]); recent=recent.slice(0,4); bbSavePairs(BB_KEYS.recent,recent); renderRecent();
 
   var results=[],seenRes={};
   fromInfo.stops.forEach(function(fStop){
@@ -994,7 +1025,7 @@ document.getElementById('favBtn').addEventListener('click',function(){
   if(!lastSearch) return;
   var r=[lastSearch.from,lastSearch.to];
   if(!favorites.some(function(x){return x[0]===r[0]&&x[1]===r[1];})){
-    favorites.unshift(r); favorites=favorites.slice(0,6); renderFavorites();
+    favorites.unshift(r); favorites=favorites.slice(0,6); bbSavePairs(BB_KEYS.favorites,favorites); renderFavorites();
   }
   this.textContent='★ পছন্দে রাখা হয়েছে';
   var btn=this; setTimeout(function(){btn.textContent='☆ পছন্দে রাখুন';},1800);
@@ -1470,7 +1501,7 @@ updateFare();
   if(issues.length && window.console) console.warn('BusBondhu data checks:',issues);
 })();
 
-/* ===== থিম: একটা আইকন থেকে বাছুন (এই সেশনেই থাকে) ===== */
+/* ===== থিম: একটা আইকন থেকে বাছুন (পছন্দ এই ডিভাইসে সেভ থাকে) ===== */
 var THEME_META={green:'#065c31',dark:'#03130c',cream:'#fff6e6'};
 var THEME_NAMES={green:'সবুজ',dark:'ডার্ক',cream:'ঢাকার বাস'};
 var themeFab=document.getElementById('themeFab'),themeMenu=document.getElementById('themeMenu');
@@ -1478,8 +1509,9 @@ function closeThemeMenu(){
   themeMenu.className='theme-menu';
   themeFab.setAttribute('aria-expanded','false');
 }
-function setTheme(name){
+function setTheme(name,save){
   if(!THEME_META[name]) name='cream';
+  if(save!==false) bbStoreSet(BB_KEYS.theme,name);
   document.documentElement.setAttribute('data-theme',name);
   var meta=document.getElementById('themeColor');
   if(meta) meta.setAttribute('content',THEME_META[name]);
@@ -1507,6 +1539,8 @@ Array.prototype.forEach.call(document.querySelectorAll('[data-theme-choice]'),fu
     closeThemeMenu(); themeFab.focus();
   });
 });
+/* সেভ করা থিম থাকলে সেটাই, না হলে মূল ঢাকার বাস (cream) থিম */
+setTheme(bbStoreGet(BB_KEYS.theme)||'cream',false);
 
 /* ===== UX: clear বোতাম, sticky সারাংশ, উপরে যান, bottom nav active ===== */
 function syncClearBtns(){
@@ -1564,3 +1598,72 @@ if('IntersectionObserver' in window){
     var el=document.getElementById(id); if(el) navObs.observe(el);
   });
 }
+
+
+/* ===== PWA: অফলাইন (service worker), ইনস্টল ব্যানার, অফলাইন নির্দেশক ===== */
+(function(){
+  if('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){ /* অফলাইন সুবিধা না হলেও সাইট চলবে */ });
+    });
+  }
+
+  /* অফলাইন / অনলাইন নির্দেশক */
+  var pill=document.getElementById('offlinePill'),onlineTimer=null;
+  function showOffline(){
+    if(!pill) return;
+    if(onlineTimer){ clearTimeout(onlineTimer); onlineTimer=null; }
+    pill.textContent='অফলাইন আছেন — সেভ করা তথ্য থেকে চলছে';
+    pill.className='offline-pill offline';
+    pill.hidden=false;
+  }
+  function showOnline(){
+    if(!pill) return;
+    pill.textContent='আবার অনলাইন হয়েছেন';
+    pill.className='offline-pill online';
+    pill.hidden=false;
+    if(onlineTimer) clearTimeout(onlineTimer);
+    onlineTimer=setTimeout(function(){ pill.hidden=true; },3000);
+  }
+  window.addEventListener('offline',showOffline);
+  window.addEventListener('online',showOnline);
+  if(navigator.onLine===false) showOffline();
+
+  /* ইনস্টল ব্যানার: ব্রাউজার সুযোগ দিলেই দেখাবে, বন্ধ করলে ১৪ দিন আর দেখাবে না */
+  var banner=document.getElementById('pwaInstall'),
+      installBtn=document.getElementById('pwaInstallBtn'),
+      closeBtn=document.getElementById('pwaInstallClose'),
+      deferredPrompt=null;
+  function isStandalone(){
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+           window.navigator.standalone===true;
+  }
+  function recentlyDismissed(){
+    var at=parseInt(bbStoreGet(BB_KEYS.installDismissed)||'0',10);
+    return at>0 && (Date.now()-at) < 14*24*60*60*1000;
+  }
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferredPrompt=e;
+    if(banner && !isStandalone() && !recentlyDismissed()) banner.hidden=false;
+  });
+  if(installBtn) installBtn.addEventListener('click',function(){
+    if(!deferredPrompt){ if(banner) banner.hidden=true; return; }
+    var promptEvent=deferredPrompt;
+    deferredPrompt=null;
+    if(banner) banner.hidden=true;
+    promptEvent.prompt();
+    if(promptEvent.userChoice) promptEvent.userChoice.then(function(choice){
+      if(choice && choice.outcome!=='accepted')
+        bbStoreSet(BB_KEYS.installDismissed,String(Date.now()));
+    }).catch(function(){});
+  });
+  if(closeBtn) closeBtn.addEventListener('click',function(){
+    if(banner) banner.hidden=true;
+    bbStoreSet(BB_KEYS.installDismissed,String(Date.now()));
+  });
+  window.addEventListener('appinstalled',function(){
+    deferredPrompt=null;
+    if(banner) banner.hidden=true;
+  });
+})();

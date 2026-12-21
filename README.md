@@ -12,6 +12,7 @@ A Bangla-first Dhaka city bus guide for newcomers: which bus to take, where to b
 - Pink bus clearly marked women-only (শুধু নারীদের জন্য) everywhere
 - Fares are expectations only — আনুমানিক, শুধু ধারণা; minimum fare ৳10 for everyone including students
 - Area/landmark search (Dhanmondi, Puran Dhaka, Uttara sectors, Bashundhara City vs residential area)
+- Installable PWA: offline app shell + route data (service worker), Bangla install prompt, offline indicator; favorites, recent searches and theme choice persist in localStorage
 
 ## Project structure
 
@@ -25,6 +26,9 @@ assets/leaflet.js           Leaflet 1.9.4 (vendored)
 assets/favicon.webp         Favicon / social preview image
 assets/theme-cream-bus-hero.webp   Hero artwork, ঢাকার বাস (cream) theme
 assets/theme-dark-map.webp         Hero artwork, Dark theme
+assets/icon-192.png / icon-512.png  PWA icons (generated from favicon.webp artwork)
+manifest.webmanifest         PWA manifest (বাসবন্ধু, standalone, cream theme)
+sw.js                       Service worker: versioned offline cache
 ```
 
 To update bus data, edit `js/data.js` only. To change design, edit `css/style.css`.
@@ -38,7 +42,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Opening `index.html` directly also works in most browsers. Map tiles and Bangla fonts load from the internet when available; everything else is local.
+Opening `index.html` directly also works in most browsers, but PWA install/offline needs http(s) (the service worker does not register on `file://`). Map tiles and Bangla fonts load from the internet when available and are runtime-cached for offline reuse; everything else is local.
 
 ## Data notes
 

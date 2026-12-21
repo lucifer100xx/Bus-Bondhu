@@ -6,6 +6,14 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" id="themeColor" content="#fff6e6">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>/* সেভ করা থিম আগেই বসানো হয়, যাতে পেজ খুলতেই রঙ বদলে না যায় */
+(function(){try{var t=window.localStorage.getItem('busbondhu.theme.v1');
+var meta={green:'#065c31',dark:'#03130c',cream:'#fff6e6'};
+if(t&&meta[t]){document.documentElement.setAttribute('data-theme',t);
+var m=document.getElementById('themeColor');if(m)m.setAttribute('content',meta[t]);}}catch(e){}})();
+</script>
 <meta name="description" content="বাসবন্ধু (BusBondhu) — ঢাকায় নতুন? বাসবন্ধু পথ দেখাবে। ঢাকায় নতুনদের বাস গাইড — কোথা থেকে কোথায় কোন বাস যাবে, কোথা থেকে উঠবেন, কোথায় নামবেন, আনুমানিক ভাড়া (শুধু ধারণা) ও সময়। ১৯৬টি রুটের তালিকা (কিছু পুরনো/অনিশ্চিত রুট আলাদা করে চিহ্নিত), ২৮৫টি স্টপেজ, নারীদের পিংক বাস, ফ্র্যাঞ্চাইজি রুট ও মেট্রোরেলের তথ্য।">
 <link rel="canonical" href="https://busbondhu.zerostudio.tech/">
 <meta name="robots" content="index, follow">
@@ -30,7 +38,8 @@
 <meta name="application-name" content="বাসবন্ধু (BusBondhu)">
 <meta name="apple-mobile-web-app-title" content="বাসবন্ধু">
 <link rel="icon" type="image/webp" href="assets/favicon.webp" title="বাসবন্ধু (BusBondhu)">
-<link rel="apple-touch-icon" href="assets/favicon.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
 <title>বাসবন্ধু (BusBondhu) — ঢাকায় নতুন? বাসবন্ধু পথ দেখাবে</title>
 <script type="application/ld+json">
 {
@@ -83,7 +92,7 @@
         <button type="button" class="theme-opt" data-theme-choice="green" role="menuitemradio" aria-checked="false"><span class="sw sw-green" aria-hidden="true"></span><span><b>১ · সবুজ পরিষ্কার</b><small>হালকা সবুজ-সাদা, দিনের বেলা পরিষ্কার</small></span><span class="check" aria-hidden="true">✓</span></button>
         <button type="button" class="theme-opt" data-theme-choice="dark" role="menuitemradio" aria-checked="false"><span class="sw sw-dark" aria-hidden="true"></span><span><b>২ · ডার্ক প্রিমিয়াম</b><small>গাঢ় সবুজ-কালো, লাইম আলো</small></span><span class="check" aria-hidden="true">✓</span></button>
         <button type="button" class="theme-opt" data-theme-choice="cream" role="menuitemradio" aria-checked="true"><span class="sw sw-cream" aria-hidden="true"></span><span><b>৩ · ঢাকার বাস (মূল থিম)</b><small>উষ্ণ ক্রিম, মেরুন-কমলা, ঢাকার বাস আর শহরের ছবি</small></span><span class="check" aria-hidden="true">✓</span></button>
-        <p class="theme-menu-note">থিমের পছন্দটি এই সেশনেই থাকবে — পেজ আবার খুললে মূল ঢাকার বাস থিমে ফিরে যাবে।</p>
+        <p class="theme-menu-note">থিমের পছন্দটি এই ডিভাইসে সেভ থাকবে — পেজ আবার খুললেও একই থিম দেখাবে।</p>
       </div>
     </div>
     <div class="brand"><span class="brand-ico" role="img" aria-label="বাসবন্ধু (BusBondhu) লোগো"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="3"/><path d="M4 11h16M8 20.5v-3.5M16 20.5v-3.5"/><circle cx="8.2" cy="14.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.8" cy="14.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span><span class="brand-name">বাসবন্ধু <span class="latin">BusBondhu</span></span><span class="brand-tag">ঢাকায় নতুন? বাসবন্ধু পথ দেখাবে</span></span></div>
@@ -356,6 +365,14 @@
 
 <div class="sticky-summary" id="stickySummary" aria-hidden="true"><div class="ss-inner"><span class="ss-route" id="ssRoute"></span><span class="ss-count" id="ssCount"></span><button type="button" id="ssChange">জায়গা বদলান</button></div></div>
 <button type="button" class="back-top" id="backTop" aria-label="পেজের উপরে যান"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+
+<div class="pwa-install" id="pwaInstall" hidden>
+  <img src="assets/icon-192.png" alt="" width="44" height="44">
+  <div class="pwa-install-text"><b>বাসবন্ধু অ্যাপ হিসেবে রাখুন</b><span>হোম স্ক্রিনে রাখলে অফলাইনেও রুট ও স্টপেজ দেখা যাবে।</span></div>
+  <button type="button" class="pwa-install-btn" id="pwaInstallBtn">ইনস্টল করুন</button>
+  <button type="button" class="pwa-install-close" id="pwaInstallClose" aria-label="এখন না, বন্ধ করুন">✕</button>
+</div>
+<div class="offline-pill" id="offlinePill" role="status" aria-live="polite" hidden>অফলাইন আছেন — সেভ করা তথ্য থেকে চলছে</div>
 
 <nav class="bottom-nav" aria-label="বিভাগ">
   <a href="#searchCard" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>হোম</a>

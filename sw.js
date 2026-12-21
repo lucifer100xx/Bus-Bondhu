@@ -3,7 +3,7 @@
    Bump CACHE_VERSION on every deploy that changes shell files. */
 'use strict';
 
-var CACHE_VERSION = 'v3';
+var CACHE_VERSION = 'v4';
 var SHELL_CACHE = 'busbondhu-shell-' + CACHE_VERSION;
 var RUNTIME_CACHE = 'busbondhu-runtime-' + CACHE_VERSION;
 var KEEP_CACHES = [SHELL_CACHE, RUNTIME_CACHE];
@@ -71,10 +71,19 @@ function putInCache(cacheName, request, response, limit) {
   }).catch(function () { /* quota / private mode: offline cache is best-effort */ });
 }
 
-/* Navigation: fresh page when online, cached shell when offline. */
+/* Navigation: fresh page when online, cached page/shell when offline.
+   Only the app shell itself may refresh '/index.html' in the shell cache —
+   a static route page (/route/…) must never overwrite it. Route pages are
+   runtime-cached under their own URL so a visited one works offline. */
 function handleNavigation(request) {
+  var pathname = '/';
+  try { pathname = new URL(request.url).pathname; } catch (e) { /* keep '/' */ }
   return fetch(request).then(function (response) {
-    putInCache(SHELL_CACHE, '/index.html', response);
+    if (pathname === '/' || pathname === '/index.html') {
+      putInCache(SHELL_CACHE, '/index.html', response);
+    } else if (pathname.indexOf('/route/') === 0) {
+      putInCache(RUNTIME_CACHE, request, response, RUNTIME_LIMITS.other);
+    }
     return response;
   }).catch(function () {
     return caches.match(request, { ignoreSearch: true }).then(function (cached) {

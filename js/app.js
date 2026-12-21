@@ -1824,6 +1824,28 @@ backTopBtn.addEventListener('click',function(){
   window.scrollTo({top:0,behavior:mapReduceMotion()?'auto':'smooth'});
 });
 syncSticky();
+
+/* ===== রুট পেজ থেকে ডিপ লিংক: /?from=Mirpur%2010&to=Gulistan#searchCard
+   স্ট্যাটিক রুট পেজের (route/…) "অ্যাপে এই রুট খুঁজুন" লিংক এখানে আসে।
+   দুই স্টপেজই চেনা গেলে সরাসরি খোঁজা হয়; না চিনলে লেখাটা বসিয়ে রাখা হয়। */
+(function(){
+  try{
+    var q=new URLSearchParams(window.location.search);
+    var from=q.get('from'),to=q.get('to');
+    if(!from && !to) return;
+    function setStop(input,val){
+      if(!val) return false;
+      if(STOP_SET[val]){ input.value=bnStop(val); input.setAttribute('data-stop',val); return true; }
+      var r=resolveStop(val);
+      if(r){ input.value=bnStop(r); input.setAttribute('data-stop',r); return true; }
+      input.value=val; input.removeAttribute('data-stop'); return false;
+    }
+    var fIn=document.getElementById('fromInput'),tIn=document.getElementById('toInput');
+    var okF=setStop(fIn,from),okT=setStop(tIn,to);
+    if(typeof syncClearBtns==='function') syncClearBtns();
+    if(okF && okT && fIn.getAttribute('data-stop')!==tIn.getAttribute('data-stop')) doSearch();
+  }catch(e){ /* ডিপ লিংক না চললেও অ্যাপ স্বাভাবিকভাবে খুলবে */ }
+})();
 if('IntersectionObserver' in window){
   var navLinks=Array.prototype.slice.call(document.querySelectorAll('.bottom-nav a'));
   var navObs=new IntersectionObserver(function(entries){

@@ -17,6 +17,7 @@ A Bangla-first Dhaka city bus guide for newcomers: which bus to take, where to b
 - Area/landmark search (Dhanmondi, Puran Dhaka, Uttara sectors, Bashundhara City vs residential area)
 - "ভুল জানান" (report error) on result cards, transfer plans, route detail and footer: structured Bangla report via mailto to the owner, with copy-to-clipboard fallback for Messenger/WhatsApp; nothing is stored on the site
 - Installable PWA: offline app shell + route data (service worker), Bangla install prompt, offline indicator; favorites, recent searches and theme choice persist in localStorage
+- Per-route SEO pages: 50 static Bangla pages for popular from→to queries (e.g. `/route/mirpur-10-to-gulistan/`) plus a hub at `/route/`, generated from `js/data.js` so each page lists only real direct buses, with fare expectation, Pink women-only marking, FAQ structured data and a deep link back into app search (`/?from=…&to=…#searchCard`)
 
 ## Project structure
 
@@ -33,9 +34,19 @@ assets/theme-dark-map.webp         Hero artwork, Dark theme
 assets/icon-192.png / icon-512.png  PWA icons (generated from favicon.webp artwork)
 manifest.webmanifest         PWA manifest (বাসবন্ধু, standalone, cream theme)
 sw.js                       Service worker: versioned offline cache
+route/<from>-to-<to>/       Generated static SEO page per popular route query
+route/index.html            Generated hub listing all route pages
+tools/generate-route-pages.js  Regenerates route/ pages + sitemap.xml from js/data.js
+robots.txt / sitemap.xml    Crawler rules; sitemap lists home, hub and route pages
 ```
 
-To update bus data, edit `js/data.js` only. To change design, edit `css/style.css`.
+To update bus data, edit `js/data.js` only, then regenerate the route pages and sitemap:
+
+```bash
+node tools/generate-route-pages.js
+```
+
+To change design, edit `css/style.css` (route pages carry their own inline cream-theme CSS from the generator).
 
 ## Run
 

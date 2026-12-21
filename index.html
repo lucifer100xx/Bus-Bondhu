@@ -137,6 +137,13 @@ var m=document.getElementById('themeColor');if(m)m.setAttribute('content',meta[t
       </div>
     </div>
     <button class="search-btn" id="searchBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>বাস খুঁজুন</button>
+    <button type="button" class="near-btn" id="nearBtn" aria-expanded="false" aria-controls="nearPanel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span id="nearBtnTxt">আমার কাছের স্টপেজ</span></button>
+    <p class="near-privacy">অবস্থান শুধু এই ডিভাইসেই ব্যবহার হবে — কোথাও সেভ বা পাঠানো হবে না।</p>
+    <div class="near-panel" id="nearPanel" hidden>
+      <p class="near-status" id="nearStatus" aria-live="polite"></p>
+      <div class="near-list" id="nearList"></div>
+      <p class="near-note">স্টপেজের অবস্থান আনুমানিক — দূরত্বও ধারণা মাত্র, রাস্তা ধরে হাঁটলে একটু বেশি হতে পারে। যেকোনো স্টপেজে চাপ দিলে সেটি “কোথা থেকে” ঘরে বসে যাবে।</p>
+    </div>
     <p class="err" id="errMsg"></p>
     <div class="chips" id="routeChips"><span>জনপ্রিয় রুট:</span>
       <button type="button" class="chip route-chip" data-from="Mirpur 10" data-to="Motijheel">মিরপুর ১০ → মতিঝিল</button>

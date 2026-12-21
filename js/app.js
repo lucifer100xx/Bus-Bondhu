@@ -824,6 +824,126 @@ document.getElementById('swapBtn').addEventListener('click',function(){
 });
 document.getElementById('searchBtn').addEventListener('click',doSearch);
 
+/* ===== আমার কাছের স্টপেজ (live location) =====
+   অবস্থান শুধু এই ডিভাইসেই হিসাব হয় — কোথাও সেভ বা পাঠানো হয় না।
+   STOP_COORDS আনুমানিক, তাই দূরত্বও আনুমানিক বলে দেখানো হয়। */
+/* NEAREST-PURE-BEGIN (Node test-e ei ongsho alada kore chalano hoy) */
+function haversineKm(lat,lon,coord){
+  var p1=lat*Math.PI/180,p2=coord[0]*Math.PI/180;
+  var dp=(coord[0]-lat)*Math.PI/180,dl=(coord[1]-lon)*Math.PI/180;
+  var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return 2*6371*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function nearestStops(lat,lon,limit){
+  var out=[];
+  Object.keys(STOP_COORDS).forEach(function(stop){
+    if(!STOP_SET[stop]) return; /* shudhu asol bus stoppage-i, metro pin na */
+    out.push({stop:stop,km:haversineKm(lat,lon,STOP_COORDS[stop])});
+  });
+  out.sort(function(a,b){ return a.km-b.km; });
+  return out.slice(0,limit||5);
+}
+function fmtDistBn(km){
+  if(km<1) return 'প্রায় '+bnNum(Math.max(10,Math.round(km*1000/10)*10))+' মিটার';
+  if(km<10) return 'প্রায় '+bnNum(km.toFixed(1))+' কিমি';
+  return 'প্রায় '+bnNum(Math.round(km))+' কিমি';
+}
+/* NEAREST-PURE-END */
+var mapUserLayer=null;
+function mapShowUser(lat,lon,accuracyM,center){
+  if(!mapObj || typeof L==='undefined') return;
+  if(!mapUserLayer) mapUserLayer=L.layerGroup().addTo(mapObj);
+  mapUserLayer.clearLayers();
+  if(accuracyM && isFinite(accuracyM))
+    L.circle([lat,lon],{radius:Math.min(Math.max(accuracyM,25),600),color:'#1a73e8',
+      weight:1.5,fillColor:'#1a73e8',fillOpacity:.14}).addTo(mapUserLayer);
+  L.marker([lat,lon],{icon:L.divIcon({className:'map-dot-wrap',
+      html:'<span class="map-user-dot"></span>',iconSize:[20,20],iconAnchor:[10,10]}),
+    keyboard:false,title:'আপনি এখানে (আনুমানিক)'})
+    .bindPopup('<div class="map-pop-name">আপনি এখানে</div>'
+      +'<div class="map-pop-type">অবস্থান আনুমানিক — শুধু এই ডিভাইসে দেখানো হচ্ছে</div>')
+    .addTo(mapUserLayer);
+  if(center) mapObj.setView([lat,lon],Math.max(mapObj.getZoom(),14));
+}
+function nearSetStatus(html){
+  var panel=document.getElementById('nearPanel');
+  panel.hidden=false;
+  document.getElementById('nearBtn').setAttribute('aria-expanded','true');
+  document.getElementById('nearStatus').innerHTML=html;
+}
+function nearPickStop(stop,btn){
+  var f=document.getElementById('fromInput'),t=document.getElementById('toInput');
+  f.value=bnStop(stop); f.setAttribute('data-stop',stop);
+  if(typeof syncClearBtns==='function') syncClearBtns();
+  Array.prototype.forEach.call(document.querySelectorAll('.near-stop'),function(b){
+    b.className='near-stop'+(b===btn?' picked':'');
+  });
+  var tStop=inputStop(t);
+  if(t.value.trim() && tStop && tStop!==stop){ doSearch(); return; }
+  if(t.value.trim() && tStop===stop){
+    nearSetStatus('<b>'+esc(bnStop(stop))+'</b> “কোথা থেকে” ঘরে বসানো হয়েছে — কিন্তু গন্তব্যও একই জায়গা দেওয়া আছে। এবার আলাদা গন্তব্য লিখুন।');
+  }else{
+    nearSetStatus('<b>'+esc(bnStop(stop))+'</b> “কোথা থেকে” ঘরে বসানো হয়েছে। এবার কোথায় যাবেন লিখুন।');
+  }
+  document.getElementById('searchCard').scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(function(){ t.focus(); },450);
+}
+function nearRender(lat,lon,accuracyM){
+  var list=nearestStops(lat,lon,5);
+  var far=list.length && list[0].km>25;
+  var accTxt=(accuracyM && isFinite(accuracyM) && accuracyM>150)
+    ? ' ফোনের অবস্থান খুব নিখুঁত নয় (প্রায় '+bnNum(Math.round(accuracyM))+' মিটার এদিক-ওদিক হতে পারে), তাই কাছের কয়েকটি স্টপেজই দেখে নিন।' : '';
+  nearSetStatus(far
+    ? 'মনে হচ্ছে আপনি <b>ঢাকার বাইরে</b> আছেন — সবচেয়ে কাছের স্টপেজটিও '+fmtDistBn(list[0].km)+' দূরে। তবু ঢাকার সবচেয়ে কাছের স্টপেজগুলো নিচে দিলাম।'+accTxt
+    : 'আপনার সবচেয়ে কাছের স্টপেজগুলো (অবস্থান আনুমানিক):'+accTxt);
+  var box=document.getElementById('nearList');
+  box.innerHTML='';
+  list.forEach(function(item){
+    var b=document.createElement('button');
+    b.type='button'; b.className='near-stop';
+    b.innerHTML='<span class="ns-pin"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>'
+      +'<span class="ns-main"><span class="ns-name">'+esc(bnStop(item.stop))+'</span>'
+      +'<span class="ns-dist">'+fmtDistBn(item.km)+' দূরে (আনুমানিক)</span></span>'
+      +'<span class="ns-go">এখান থেকে যাব →</span>';
+    b.addEventListener('click',function(){ nearPickStop(item.stop,b); });
+    box.appendChild(b);
+  });
+  /* Dhaka-r baire hole map Dhaka theke sorano hoy na */
+  mapShowUser(lat,lon,accuracyM,!far);
+}
+(function(){
+  var btn=document.getElementById('nearBtn');
+  if(!btn) return;
+  var busy=false;
+  btn.addEventListener('click',function(){
+    if(busy) return;
+    document.getElementById('nearList').innerHTML='';
+    if(!('geolocation' in navigator) || !navigator.geolocation){
+      nearSetStatus('দুঃখিত — এই ব্রাউজারে অবস্থান (লোকেশন) সুবিধা নেই। উপরে নিজে স্টপেজের নাম লিখে খুঁজুন, অথবা মানচিত্রে পিনে চাপ দিন।');
+      return;
+    }
+    busy=true; btn.disabled=true;
+    btn.innerHTML='<span class="near-spin" aria-hidden="true"></span><span>আপনার অবস্থান খুঁজছি…</span>';
+    nearSetStatus('অবস্থান খোঁজা হচ্ছে… ব্রাউজার অনুমতি চাইলে <b>“Allow / অনুমতি দিন”</b> চাপুন। অবস্থান শুধু এই ডিভাইসেই থাকবে।');
+    function done(){
+      busy=false; btn.disabled=false;
+      btn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span>আমার কাছের স্টপেজ</span>';
+    }
+    navigator.geolocation.getCurrentPosition(function(pos){
+      done();
+      nearRender(pos.coords.latitude,pos.coords.longitude,pos.coords.accuracy);
+    },function(err){
+      done();
+      if(err && err.code===1)
+        nearSetStatus('অবস্থানের অনুমতি দেওয়া হয়নি, তাই কাছের স্টপেজ দেখানো যাচ্ছে না। চাইলে ব্রাউজারের সেটিংসে এই সাইটের জন্য লোকেশন অনুমতি দিয়ে আবার চাপুন — অথবা উপরে নিজে স্টপেজের নাম লিখে খুঁজুন।');
+      else if(err && err.code===3)
+        nearSetStatus('অবস্থান খুঁজতে অনেক সময় লাগছে (টাইমআউট)। খোলা জায়গায় গিয়ে বা ফোনের লোকেশন (GPS) চালু করে আবার চেষ্টা করুন — অথবা উপরে নিজে স্টপেজের নাম লিখে খুঁজুন।');
+      else
+        nearSetStatus('এই মুহূর্তে আপনার অবস্থান পাওয়া যাচ্ছে না। ফোনের লোকেশন (GPS) চালু আছে কিনা দেখে আবার চেষ্টা করুন — অথবা উপরে নিজে স্টপেজের নাম লিখে খুঁজুন।');
+    },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+  });
+})();
+
 function inputStop(input){
   var ds=input.getAttribute('data-stop');
   if(ds && STOP_SET[ds]) return ds;

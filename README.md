@@ -1,5 +1,7 @@
 # বাসবন্ধু (BusBondhu)
 
+🌐 Live: https://busbondhu.zerostudio.tech
+
 ঢাকায় নতুন? বাসবন্ধু পথ দেখাবে।
 
 A Bangla-first Dhaka city bus guide for newcomers: which bus to take, where to board and get down, route stops, transfer plans, and fare expectations.
@@ -8,6 +10,7 @@ A Bangla-first Dhaka city bus guide for newcomers: which bus to take, where to b
 
 - 196 bus routes / 285 stoppages, fully Bangla UI (English search works)
 - From → To search with direct buses and step-by-step transfer plans
+- "আমার কাছের স্টপেজ" (nearest stops): browser geolocation, computed on-device only (never stored or sent), approximate distances in Bangla
 - Interactive map with per-theme route-line styles (ঢাকার বাস cream default, Sobuj, Dark)
 - Pink bus clearly marked women-only (শুধু নারীদের জন্য) everywhere
 - Fares are expectations only — আনুমানিক, শুধু ধারণা; minimum fare ৳10 for everyone including students

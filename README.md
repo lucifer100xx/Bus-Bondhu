@@ -59,6 +59,14 @@ python3 -m http.server 8000
 
 Opening `index.html` directly also works in most browsers, but PWA install/offline needs http(s) (the service worker does not register on `file://`). Map tiles and Bangla fonts load from the internet when available and are runtime-cached for offline reuse; everything else is local.
 
+## Deploy (Vercel)
+
+Live: https://busbondhu.zerostudio.tech — Vercel project `bus-bondhu`, static site, no build step (`vercel.json` only sets `cleanUrls`; framework/build/output settings are all default/null).
+
+⚠️ Before git-linking Vercel to this repo, the 5 binary images must exist in `assets/` on GitHub (`favicon.webp`, `theme-cream-bus-hero.webp`, `theme-dark-map.webp`, `icon-192.png`, `icon-512.png`). They cannot be pushed through Muse's GitHub connector (text/UTF-8 only), so upload them once via GitHub web: repo → `assets` folder → **Add file → Upload files**. If Vercel is git-linked before that, the next push-triggered deploy will serve a site with broken hero images, favicon and PWA icons.
+
+Safe sequence: (1) upload the 5 images to `assets/` on GitHub and confirm they show in the repo, (2) Vercel dashboard → project `bus-bondhu` → Settings → Git → Connect Git Repository → `lucifer100xx/Bus-Bondhu`, production branch `main`, (3) trigger/check the first git deploy and verify https://busbondhu.zerostudio.tech plus `/assets/theme-cream-bus-hero.webp` return 200 before relying on auto-deploy. Until then, production deploys are manual and pushes to this repo do not change the live site.
+
 ## Data notes
 
 Data collected and cross-checked from public sources (Bus Mama, DhakaBusRoute, SmartRouteBD, KoyJabo, AllOfBD, news/gazette). Most sites copy an old 2021–23 lineage and sources conflict on some routes, so this is a best-effort guide with conflicts noted — not an official dataset. Routes can change; ask before boarding.

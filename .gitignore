@@ -1,0 +1,8 @@
+# Deployment chunk parts / local deploy scratch (never commit)
+*.part
+parts/
+deploy-parts/
+.vercel/
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
+.DS_Store

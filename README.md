@@ -2,6 +2,8 @@
 
 🌐 Live: https://busbondhu.zerostudio.tech
 
+A [Zero Conflict](https://zeroconflict.tech) product.
+
 ঢাকায় নতুন? বাসবন্ধু পথ দেখাবে।
 
 A Bangla-first Dhaka city bus guide for newcomers: which bus to take, where to board and get down, route stops, transfer plans, and fare expectations.

@@ -92,6 +92,15 @@ details p{margin:6px 0 2px}
 .related a{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;
 padding:7px 15px;text-decoration:none;font-weight:600;box-shadow:var(--shadow)}
 footer{border-top:1px solid var(--line);margin-top:38px;padding-top:18px;color:var(--muted);font-size:14.5px}
+.zc-brand{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);text-align:center}
+.zc-brand .zc-main{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-size:16px;font-weight:600;line-height:1.4;padding:6px 4px}
+.zc-brand .zc-main svg{flex:none;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.zc-brand .zc-main b{font-weight:800}
+.zc-brand .zc-main:hover span{text-decoration:underline}
+.zc-products{margin:8px 0 0;font-size:13.5px;color:var(--muted);line-height:1.9}
+.zc-products span{font-weight:700}
+.zc-brand .zc-products a{color:var(--muted);font-weight:600;text-decoration:none;white-space:nowrap}
+.zc-brand .zc-products a:hover{color:var(--ink);text-decoration:underline}
 .hub-group{margin:0 0 8px}
 .hub-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .hub-list a{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--card);
@@ -239,6 +248,10 @@ border:1px solid var(--line);border-radius:16px;padding:12px 16px;text-decoratio
 <p>কোনো তথ্য ভুল মনে হচ্ছে? <a href="mailto:me.contact.pranto@gmail.com?subject=%E0%A6%AC%E0%A6%BE%E0%A6%B8%E0%A6%AC%E0%A6%A8%E0%A7%8D%E0%A6%A7%E0%A7%81%3A%20%E0%A6%AD%E0%A7%81%E0%A6%B2%20%E0%A6%B0%E0%A6%BF%E0%A6%AA%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%9F&amp;body=%E0%A6%AC%E0%A6%BE%E0%A6%B8%E0%A6%AC%E0%A6%A8%E0%A7%8D%E0%A6%A7%E0%A7%81%20(BusBondhu)%20%E2%80%94%20%E0%A6%AD%E0%A7%81%E0%A6%B2%20%E0%A6%B0%E0%A6%BF%E0%A6%AA%E0%A7%8B%E0%A6%B0%E0%A7%8D%E0%A6%9F%0A%E0%A6%95%E0%A7%8B%E0%A6%A5%E0%A6%BE%20%E0%A6%A5%E0%A7%87%E0%A6%95%E0%A7%87%20%E2%86%92%20%E0%A6%95%E0%A7%8B%E0%A6%A5%E0%A6%BE%E0%A6%AF%E0%A6%BC%3A%20%E0%A6%AC%E0%A6%A8%E0%A6%BE%E0%A6%A8%E0%A7%80%20%E2%86%92%20%E0%A6%AE%E0%A6%A4%E0%A6%BF%E0%A6%9D%E0%A6%BF%E0%A6%B2%0A%E0%A6%AC%E0%A6%BF%E0%A6%B8%E0%A7%8D%E0%A6%A4%E0%A6%BE%E0%A6%B0%E0%A6%BF%E0%A6%A4%3A%20(%E0%A6%95%E0%A7%8B%E0%A6%A8%20%E0%A6%AC%E0%A6%BE%E0%A6%B8%2F%E0%A6%B0%E0%A7%81%E0%A6%9F%E0%A7%87%20%E0%A6%AD%E0%A7%81%E0%A6%B2%2C%20%E0%A6%B2%E0%A6%BF%E0%A6%96%E0%A7%87%20%E0%A6%A6%E0%A6%BF%E0%A6%A8)%0A%E0%A6%AA%E0%A7%87%E0%A6%9C%3A%20https%3A%2F%2Fbusbondhu.zerostudio.tech%2Froute%2Fbanani-to-motijheel%2F">⚑ ভুল জানান</a> — ঠিক করে দেওয়া হবে।</p>
 <p><a href="/">বাসবন্ধু হোম — বাস খুঁজুন</a> · <a href="/route/">জনপ্রিয় রুটের বাস</a> · <a href="/#fareSec">ভাড়ার হিসাব</a> · <a href="/#allBuses">সব বাসের তালিকা</a></p>
 <p><b>বাসবন্ধু</b> (BusBondhu) — ঢাকায় নতুন? বাসবন্ধু পথ দেখাবে।</p>
+<div class="zc-brand">
+    <a class="zc-main" href="https://zeroconflict.tech" target="_blank" rel="noopener" aria-label="Zero Conflict — zeroconflict.tech"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#111111"/><path d="M8.5 7.5h15v3.4L14.4 21h9.1v3.5h-15v-3.4l9.1-10.1H8.5z" fill="#ffffff"/></svg><span><b>Zero Conflict</b>-এর একটি প্রোডাক্ট</span></a>
+    <p class="zc-products"><span>আমাদের অন্য প্রোডাক্ট:</span> <a href="https://techunlock.tech" target="_blank" rel="noopener">TechUnlock</a> · <a href="https://bazardam.zerostudio.tech" target="_blank" rel="noopener">BazarDam</a> · <a href="https://pcbuilder.zerostudio.tech" target="_blank" rel="noopener">PC Builder</a> · <a href="https://researchdesk.zerostudio.tech" target="_blank" rel="noopener">ResearchDesk</a></p>
+  </div>
 </footer>
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script>
 </body>

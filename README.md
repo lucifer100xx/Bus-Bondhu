@@ -63,11 +63,15 @@ Opening `index.html` directly also works in most browsers, but PWA install/offli
 
 ## Deploy (Vercel)
 
-Live: https://busbondhu.zerostudio.tech — Vercel project `bus-bondhu`, static site, no build step (`vercel.json` only sets `cleanUrls`; framework/build/output settings are all default/null).
+Live: https://busbondhu.zerostudio.tech — Vercel project `bus-bondhu`, static site, no build step.
+Git-linked to `lucifer100xx/Bus-Bondhu` (production branch `main`): push auto-deploys
+(verified 22 Dec 2026). `vercel.json` pins `framework: null`, no-op install/build commands and
+`outputDirectory: "."` — without those, git deploys fail (missing `build.js` / `public` dir).
+The 5 binary images in `assets/` exist on GitHub, so git deploys serve the full site.
 
-⚠️ Before git-linking Vercel to this repo, the 5 binary images must exist in `assets/` on GitHub (`favicon.webp`, `theme-cream-bus-hero.webp`, `theme-dark-map.webp`, `icon-192.png`, `icon-512.png`). They cannot be pushed through Muse's GitHub connector (text/UTF-8 only), so upload them once via GitHub web: repo → `assets` folder → **Add file → Upload files**. If Vercel is git-linked before that, the next push-triggered deploy will serve a site with broken hero images, favicon and PWA icons.
-
-Safe sequence: (1) upload the 5 images to `assets/` on GitHub and confirm they show in the repo, (2) Vercel dashboard → project `bus-bondhu` → Settings → Git → Connect Git Repository → `lucifer100xx/Bus-Bondhu`, production branch `main`, (3) trigger/check the first git deploy and verify https://busbondhu.zerostudio.tech plus `/assets/theme-cream-bus-hero.webp` return 200 before relying on auto-deploy. Until then, production deploys are manual and pushes to this repo do not change the live site.
+Footer carries Zero Conflict mother-company branding (https://zeroconflict.tech) +
+"Explore our more products" (https://zerostudio.tech) + other-products cross-links;
+route pages get it from `tools/generate-route-pages.js`, so regenerate after footer edits.
 
 ## Data notes
 

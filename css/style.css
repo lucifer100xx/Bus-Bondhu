@@ -877,3 +877,6 @@ html[data-theme="dark"] .report-msg{color:var(--green)}
 .zc-products span{font-weight:700}
 .zc-brand .zc-products a{color:var(--muted);font-weight:600;text-decoration:none;white-space:nowrap}
 .zc-brand .zc-products a:hover{color:var(--ink);text-decoration:underline}
+.zc-brand .zc-explore{display:inline-flex;align-items:center;gap:5px;margin-left:14px;vertical-align:middle;color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--card)}
+.zc-brand .zc-explore:hover{border-color:var(--ink);text-decoration:underline}
+@media(max-width:560px){.zc-brand .zc-explore{margin:10px 0 0}}

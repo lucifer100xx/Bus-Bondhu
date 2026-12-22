@@ -3,5 +3,6 @@
   "cleanUrls": true,
   "framework": null,
   "installCommand": "echo no-install",
-  "buildCommand": "echo static site - no build step"
+  "buildCommand": "echo static site - no build step",
+  "outputDirectory": "."
 }

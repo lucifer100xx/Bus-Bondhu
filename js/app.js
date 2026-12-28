@@ -395,33 +395,6 @@ function mapRestyle(name){
 }
 initMap();
 
-/* Journey-first mobile map: retain its dimensions for route drawing, but make
-   the collapsed map inaccessible until explicitly opened. */
-function setMapOpen(open, scroll){
-  var sec=document.getElementById('mapSec'), panel=document.getElementById('mapContent');
-  var btn=document.getElementById('mapToggle');
-  if(!sec || !panel || !btn) return;
-  sec.classList.toggle('map-collapsed',!open);
-  panel.inert=!open;
-  panel.setAttribute('aria-hidden',String(!open));
-  btn.setAttribute('aria-expanded',String(open));
-  btn.innerHTML=open?'মানচিত্র লুকান <span aria-hidden="true">▴</span>':'মানচিত্র খুলুন <span aria-hidden="true">▾</span>';
-  if(open && mapObj) requestAnimationFrame(function(){ mapObj.invalidateSize(); });
-  if(open && scroll) sec.scrollIntoView({behavior:mapReduceMotion()?'auto':'smooth',block:'start'});
-}
-(function(){
-  var btn=document.getElementById('mapToggle');
-  if(!btn) return;
-  setMapOpen(!window.matchMedia('(max-width: 760px)').matches,false);
-  btn.addEventListener('click',function(){setMapOpen(btn.getAttribute('aria-expanded')!=='true',false);});
-  document.getElementById('showResultMap').addEventListener('click',function(){setMapOpen(true,true);});
-  Array.prototype.forEach.call(document.querySelectorAll('a[href="#mapSec"]'),function(a){
-    a.addEventListener('click',function(){setMapOpen(true,false);});
-  });
-  if(location.hash==='#mapSec') setMapOpen(true,false);
-  window.addEventListener('hashchange',function(){if(location.hash==='#mapSec') setMapOpen(true,false);});
-})();
-
 
 /* খোঁজার জন্য স্বাভাবিক রূপ: বাংলা সংখ্যা->ইংরেজি, ছোট হাতের, বিরামচিহ্ন বাদ */
 function norm(s){
@@ -1091,10 +1064,10 @@ function renderResults(){
   var routeLabel=(lastSearch.fromInfo?lastSearch.fromInfo.label:bnStop(from))+' → '+(lastSearch.toInfo?lastSearch.toInfo.label:bnStop(to));
   var sumEl=document.getElementById('resultSummary');
   sumEl.className='result-summary show';
-  sumEl.innerHTML=''
+  sumEl.innerHTML='<span class="rs-route">'+esc(routeLabel)+'</span>'
     +(lastSearch.results.length
-      ? '<span>সবার জন্য <b>'+bnNum(genTotal)+'টি</b>'
-        +(pinkTotal?' · <span class="rs-note">♀ শুধু নারীদের পিংক '+bnNum(pinkTotal)+'টি</span>':'')+'</span>'
+      ? '<span>সরাসরি বাস <b>'+bnNum(lastSearch.results.length)+'টি</b> · সবার জন্য <b>'+bnNum(genTotal)+'টি</b>'
+        +(pinkTotal?' · <span class="rs-note">♀ শুধু নারীদের পিংক '+bnNum(pinkTotal)+'টি (আলাদা করে নিচে)</span>':'')+'</span>'
       : '<span>সরাসরি বাস নেই — বাস বদলে যাওয়ার পরিকল্পনা নিচে দেওয়া হলো।</span>');
   document.getElementById('ssRoute').textContent=routeLabel;
   document.getElementById('ssCount').textContent=lastSearch.results.length
@@ -1130,17 +1103,18 @@ function renderResults(){
       var viaTxt=mid.length?'মাঝে: '+mid.slice(0,4).join(', ')+(mid.length>4?' … আরও '+bnNum(mid.length-4)+'টি স্টপেজ':''):'পরের স্টপেজেই নামতে পারবেন';
       return '<div class="card-wrap" style="animation-delay:'+Math.min(n,8)*45+'ms"><button type="button" class="card'+(m.women?' women-card':'')+'" data-bus="'+r.idx+'" data-i="'+r.i+'" data-j="'+r.j+'" aria-label="'+esc(r.bus[0])+(m.women?' — শুধু নারীদের জন্য, পুরুষ যাত্রী উঠতে পারবেন না':'')+'">'
         +(m.women?womenBannerHtml('পিংক বাস — পুরুষ যাত্রী উঠতে পারবেন না · প্রতি রুটে বাস মাত্র একটি'):'')
-        +'<div class="card-top">'+busIcoHtml(r.bus)+'<div class="card-name"><div class="bus-name">'+esc(r.bus[0])+'</div><span class="route-state '+(m.status==='current'?'current':m.status==='superseded'?'superseded':'uncertain')+'">'+(m.status==='current'?'চলছে বলে জানা':m.status==='superseded'?'পুরনো রুট':'অবস্থা অনিশ্চিত')+'</span></div>'
-        +'<div class="fare"><b>'+fareLabel(est,r.bus)+'</b><small>'+fareSub(r.bus)+'</small></div></div><div class="card-badges">'+badgesHtml(r.bus)+'</div>'
+        +'<div class="card-top">'+busIcoHtml(r.bus)+'<div class="card-name"><div class="bus-name">'+esc(r.bus[0])+'</div>'+badgesHtml(r.bus)+'</div>'
+        +'<div class="fare"><b>'+fareLabel(est,r.bus)+'</b><small>'+fareSub(r.bus)+'</small></div></div>'
         +'<p class="route-line"><span class="rdot"></span><b>'+esc(bnStop(board))+'</b> <span class="arrow">→</span> <span class="rdot dest"></span><b>'+esc(bnStop(dest))+'</b></p>'
         +'<p class="via">'+esc(viaTxt)+'</p>'
         +'<div class="meta"><span>স্টপেজ: <b>'+bnNum(r.intervals)+'টি</b></span><span>সময়: <b>'+fmtTime(est.lo,est.hi)+'</b></span>'
         +(est.student?'<span>ছাত্র (ধারণা): <b>প্রায় '+taka(est.student)+'</b></span>':(m.ac&&!m.flat?'<span>এসি বাসে ছাত্র ছাড় নেই</span>':(m.inter?'<span>আন্তঃজেলা রুটে ছাত্র ছাড় নেই</span>':(m.women?'<span>ছাত্র ছাড় নিশ্চিত নয়</span>':''))))
         +(m.hours?'<span>সময়সূচি: <b>'+esc(m.hours)+'</b></span>':'')+'</div>'
+        +'<div class="step"><b>উঠবেন:</b> '+esc(bnStop(board))+' স্টপেজ থেকে <b>'+esc(r.bus[0])+'</b> বাসে · <b>নামবেন:</b> '+esc(bnStop(dest))+' এলে।'
+        +(m.women?' <b>শুধু নারী যাত্রীরা উঠতে পারবেন।</b>':'')+'</div>'
         +(m.status==='superseded'?'<div class="warn">এই পুরনো রুটটি ফ্র্যাঞ্চাইজি রুটে বদলে গেছে বলে জানা যায় — এখন <b>'+esc(m.supersededBy)+'</b> চলার কথা। পুরনো নামের বাস নাও পেতে পারেন, ওঠার আগে জিজ্ঞেস করে নিন।</div>':'')
         +(m.warn?'<div class="warn">'+esc(m.warn)+'</div>':'')
         +(m.fareUncertain?'<div class="warn">এলিভেটেড এক্সপ্রেসওয়ে দিয়ে যায়। ভাড়া অপারেটর/চার্ট অনুযায়ী — ওঠার আগে জিজ্ঞেস করে নিন।</div>':'')
-        +'<div class="card-foot"><span>শেষ মিলিয়ে দেখা: '+esc(m.checked||'উল্লেখ নেই')+'</span><strong>রুট বিস্তারিত →</strong></div>'
         +'</button>'
         +reportBtnHtml({bus:r.bus[0],from:bnStop(board),to:bnStop(dest)})
         +'</div>';
@@ -1655,7 +1629,6 @@ function renderDetail(){
   document.getElementById('mapRouteBtn').addEventListener('click',function(){
     var bb=BUSES[detailState.idx];
     closeDetail();
-    setMapOpen(true,false);
     if(detailState.i!==null && detailState.j!==null)
       drawRouteOnMap(bb,detailState.i,detailState.j,estimate(Math.abs(detailState.j-detailState.i),bb,segOf(bb,detailState.i,detailState.j)));
     else drawRouteOnMap(bb,0,bb[2].length-1,null);

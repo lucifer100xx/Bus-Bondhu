@@ -880,3 +880,141 @@ html[data-theme="dark"] .report-msg{color:var(--green)}
 .zc-brand .zc-explore{display:inline-flex;align-items:center;gap:5px;margin-left:14px;vertical-align:middle;color:var(--ink);font-size:14px;font-weight:700;text-decoration:none;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--card)}
 .zc-brand .zc-explore:hover{border-color:var(--ink);text-decoration:underline}
 @media(max-width:560px){.zc-brand .zc-explore{margin:10px 0 0}}
+
+/* Journey first: resilient responsive layout, using the original theme art. */
+.wrap,.hero .wrap{max-width:1220px}
+.hero .wrap{max-width:1220px!important;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 20px}
+.hero .brand{grid-column:1;grid-row:1;margin:0}
+.hero .theme-bar{grid-column:2;grid-row:1;margin:0;justify-content:flex-end}
+.hero h1,.hero p{grid-column:1/-1}
+.hero h1{margin:20px 0 0}
+.hero p{max-width:620px}
+html[data-theme="cream"] .hero{padding:22px 0 48px}
+html[data-theme="dark"] .hero{padding:22px 0 42px}
+.hero:not([data-theme]) .theme-menu{right:0}
+.journey-wrap{position:relative}
+.search-card{max-width:none;margin:-20px auto 0;padding:24px;z-index:6;border-radius:24px}
+.journey-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
+.journey-heading h2{font-size:23px;margin:0}
+.journey-heading span{font-size:13px;color:var(--muted)}
+.journey-actions{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:12px}
+.journey-actions .search-btn,.journey-actions .near-btn{margin:0;min-height:52px;padding:10px 14px;font-size:17px}
+.journey-actions svg{flex:none}
+.near-privacy{text-align:left}
+.journey-wrap>.stats{margin:16px auto 0;max-width:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.journey-wrap>.stats .stat{padding:12px 16px}
+.result-disclaimer{font-size:14px;margin:4px 0 12px}
+.result-controls{gap:8px}
+.result-controls #typeSeg{flex:1}
+.result-actions{gap:8px;margin:10px 0 14px}
+.result-actions .tool-btn{font-size:14px;padding:7px 12px}
+.result-summary{padding:10px 14px;margin:10px 0}
+#results{scroll-margin-top:72px}
+#mapSec{scroll-margin-top:72px}
+.map-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.map-heading h2{margin:0}
+.map-heading .tool-btn{white-space:nowrap}
+#mapSec.map-collapsed #mapContent{height:0;overflow:hidden;visibility:hidden}
+#mapSec.map-collapsed{padding:12px 16px;border:1px solid var(--line);background:var(--card);border-radius:18px}
+#mapSec.map-collapsed .map-heading{margin:0}
+#results .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#results .card{padding:16px;border-radius:18px;transition:border-color .2s,box-shadow .2s}
+#results .card:hover{border-color:var(--green)}
+#results .card-top{gap:11px}
+#results .card-top .bus-ico{width:44px;height:44px;border-radius:13px}
+#results .bus-name{font-size:20px;overflow-wrap:anywhere}
+#results .fare{max-width:37%;white-space:normal}
+#results .fare b{font-size:21px}
+#results .fare small{display:block;line-height:1.35}
+#results .card-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+#results .card-badges:empty{display:none}
+#results .card-badges .badge{margin:0;max-width:100%;font-size:12px;line-height:1.5;padding:3px 8px}
+.route-state{display:inline-block;margin-top:5px;border-radius:6px;font-size:12px;font-weight:700;line-height:1.35;padding:3px 7px;background:var(--amber-soft);color:var(--ink)}
+.route-state.current{background:var(--green-soft);color:var(--ink)}
+.route-state.superseded{background:var(--red-soft);color:var(--ink)}
+#results .route-line{margin-top:12px;font-size:16px;gap:6px}
+#results .via{font-size:13px}
+#results .meta{gap:4px 14px;margin-top:10px;padding-top:9px}
+#results .warn{font-size:13px;line-height:1.55}
+#results .card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:12px;padding-top:9px;font-size:12px;color:var(--muted)}
+#results .card-foot strong{color:var(--green-d);white-space:nowrap}
+html[data-theme="dark"] #results .card-foot strong{color:var(--green)}
+#results .report-btn{min-height:44px;font-size:13px;margin-left:6px}
+@media(min-width:761px){
+  .search-card{padding:26px}
+  .search-grid{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:14px;padding:7px 16px}
+  .search-grid .field{padding:8px 2px}
+  .search-grid .field+.field{border:0}
+  .search-grid .field:last-child{grid-column:3;border-left:1.5px dashed var(--line);padding-left:10px}
+  .search-grid .swap{position:static;grid-column:2;grid-row:1;align-self:center;justify-self:center;transform:rotate(90deg)}
+  .search-grid .swap:active{transform:rotate(270deg)}
+  .search-grid .suggest{left:-35px;right:0}
+  .journey-actions{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .result-controls #typeSeg{flex:none}
+  .result-controls select{max-width:240px}
+  #map{height:480px}
+}
+@media(max-width:760px){
+  .hero .wrap{gap:6px 8px}
+  .hero .brand{gap:8px}
+  .hero .brand-ico{width:42px;height:42px}
+  .hero .brand-name{font-size:23px}
+  .hero .brand-tag{font-size:12px}
+  .hero .theme-bar .pink-legend{display:none}
+  .hero .theme-fab{width:44px;height:44px}
+  html[data-theme="cream"] .hero{padding:16px 0 34px;background-position:center,85% 56%;background-size:auto,cover;background-image:linear-gradient(90deg,rgba(255,247,232,.98),rgba(255,247,232,.85) 62%,rgba(255,247,232,.35)),url(../assets/theme-cream-bus-hero.webp)}
+  html[data-theme="dark"] .hero{padding:16px 0 32px}
+  .hero{padding:16px 0 30px}
+  html[data-theme] .hero h1{font-size:clamp(30px,8vw,40px);margin:10px 0 0}
+  html[data-theme] .hero p{font-size:15px;line-height:1.45;max-width:320px}
+  .search-card{margin:-16px auto 0;padding:18px 14px 15px;border-radius:20px}
+  .journey-heading h2{font-size:20px}
+  .journey-heading span{font-size:11px}
+  .search-grid{padding:4px 53px 4px 10px;border-radius:16px}
+  .search-grid .pin{width:34px;height:34px}
+  .search-grid .field{gap:8px;padding:7px 0}
+  .search-grid .field .hint{font-size:11px}
+  .search-grid .combo input{font-size:16px;min-height:36px}
+  .search-grid .combo input::placeholder{font-size:15px}
+  .search-grid .swap{right:7px;width:42px;height:42px}
+  .journey-actions{grid-template-columns:1fr;gap:8px;margin-top:10px}
+  .journey-actions .search-btn{min-height:50px}
+  .journey-actions .near-btn{min-height:44px;font-size:15px}
+  .journey-wrap>.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .journey-wrap>.stats .stat{padding:9px 12px;font-size:12px}
+  .journey-wrap>.stats .stat b{font-size:18px}
+  .search-card .chips{gap:6px;margin-top:12px}
+  .search-card .chip{font-size:13px;padding:6px 10px}
+  #results .cards{grid-template-columns:minmax(0,1fr)}
+  #results .count{font-size:12px}
+  .result-controls #typeSeg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;flex:none;gap:6px}
+  .result-controls #typeSeg button{font-size:14px;padding:5px 9px;min-height:44px}
+  .result-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .result-actions .tool-btn{padding:5px 8px}
+  #results .card{padding:13px}
+  #results .card-top .bus-ico{width:38px;height:38px}
+  #results .card-top .bus-ico svg{width:24px;height:24px}
+  #results .bus-name{font-size:18px}
+  #results .fare b{font-size:19px}
+  #results .meta{font-size:13px}
+  #results .card-foot{font-size:11px}
+  .map-heading h2{font-size:20px}
+  .map-heading .tool-btn{font-size:13px;padding:7px 10px}
+  #map{height:360px}
+}
+@media(max-width:350px){.hero .brand-tag{font-size:11px}.journey-heading span{display:none}.search-grid .field .hint{display:none}.search-grid .pin{width:30px;height:30px}#results .card-top{gap:7px}#results .card-foot{flex-wrap:wrap}}
+/* Keep the theme picker above the overlapping journey planner. */
+.hero{z-index:8}
+@media(max-width:760px){
+  #routeChips,#chips,#recentChips,#favChips{flex-wrap:nowrap;overflow-x:auto;padding:0 0 5px;overscroll-behavior-x:contain;scrollbar-width:thin}
+  #routeChips>span,#chips>span,#recentChips>span,#favChips>span{width:auto;flex:none;white-space:nowrap}
+  #routeChips .chip,#chips .chip,#recentChips .chip,#favChips .chip{flex:none;white-space:nowrap}
+  .result-controls #typeSeg{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:thin}
+  .result-controls #typeSeg button{flex:none;white-space:nowrap;min-width:64px}
+  .result-actions{display:flex;flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px;scrollbar-width:thin}
+  .result-actions .tool-btn{flex:none;white-space:nowrap}
+  .result-summary{box-shadow:none;padding:8px 11px;font-size:13px;line-height:1.4}
+  .result-disclaimer{font-size:13px;line-height:1.5}
+  #results .result-head{gap:4px}
+  #results .card-foot strong{white-space:normal}
+}

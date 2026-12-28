@@ -98,17 +98,13 @@ var m=document.getElementById('themeColor');if(m)m.setAttribute('content',meta[t
     <div class="brand"><span class="brand-ico" role="img" aria-label="বাসবন্ধু (BusBondhu) লোগো"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13.5" rx="3"/><path d="M4 11h16M8 20.5v-3.5M16 20.5v-3.5"/><circle cx="8.2" cy="14.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.8" cy="14.2" r="1.1" fill="currentColor" stroke="none"/></svg></span><span><span class="brand-name">বাসবন্ধু <span class="latin">BusBondhu</span></span><span class="brand-tag">ঢাকায় নতুন? বাসবন্ধু পথ দেখাবে</span></span></div>
     <h1><span class="g">আজ কোথায়</span> যাবেন?</h1>
     <p>কোথা থেকে কোথায় যাবেন বলুন — কোন বাস যাবে, কোথা থেকে উঠবেন, কোথায় নামবেন আর ভাড়া কত লাগতে পারে, সব এক জায়গায়।</p>
-    <div class="stats">
-      <div class="stat"><b id="statBus">—</b>রুটের তালিকা*</div>
-      <div class="stat"><b id="statStop">—</b>স্টপেজ</div>
-      <div class="stat"><b>৳১০</b>সর্বনিম্ন ভাড়া</div>
-      <div class="stat stat-pink"><b>১০টি পিংক রুট</b>♀ শুধু নারীদের জন্য</div>
-    </div>
+
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap journey-wrap">
   <div class="search-card" id="searchCard">
+    <div class="journey-heading"><h2>যাত্রা পরিকল্পনা</h2><span>বাস · ভাড়া · স্টপেজ</span></div>
     <div class="search-grid">
       <div class="field">
         <span class="pin"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
@@ -136,8 +132,10 @@ var m=document.getElementById('themeColor');if(m)m.setAttribute('content',meta[t
         </div>
       </div>
     </div>
+    <div class="journey-actions">
     <button class="search-btn" id="searchBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>বাস খুঁজুন</button>
     <button type="button" class="near-btn" id="nearBtn" aria-expanded="false" aria-controls="nearPanel"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span id="nearBtnTxt">আমার কাছের স্টপেজ</span></button>
+    </div>
     <p class="near-privacy">অবস্থান শুধু এই ডিভাইসেই ব্যবহার হবে — কোথাও সেভ বা পাঠানো হবে না।</p>
     <div class="near-panel" id="nearPanel" hidden>
       <p class="near-status" id="nearStatus" aria-live="polite"></p>
@@ -157,8 +155,48 @@ var m=document.getElementById('themeColor');if(m)m.setAttribute('content',meta[t
     <p class="note" style="margin:12px 2px 0">বাংলা বা ইংরেজি — দুইভাবেই লিখতে পারবেন। বিশ্ববিদ্যালয়, হাসপাতাল, স্টেশন, মার্কেটের নাম লিখলেও কাছের স্টপেজ দেখিয়ে দেবে।</p>
   </div>
 
+    <div class="stats">
+      <div class="stat"><b id="statBus">—</b>রুটের তালিকা*</div>
+      <div class="stat"><b id="statStop">—</b>স্টপেজ</div>
+      <div class="stat"><b>৳১০</b>সর্বনিম্ন ভাড়া</div>
+      <div class="stat stat-pink"><b>১০টি পিংক রুট</b>♀ শুধু নারীদের জন্য</div>
+    </div>
+
+
+  <section id="results" aria-live="polite">
+    <div class="result-head">
+      <h2 id="resultTitle">বাসগুলো</h2>
+      <span class="count" id="resultCount"></span>
+    </div>
+    <p class="sub result-disclaimer"><b>ভাড়া ও সময় আনুমানিক।</b> ওঠার আগে নিশ্চিত করুন। ছাত্র হলেও সর্বনিম্ন ৳১০। কার্ডে পুরো রুট পাবেন।</p>
+    <div class="result-summary" id="resultSummary" aria-live="polite"></div>
+    <div class="toolbar result-controls">
+      <label for="sortSel">সাজান:</label>
+      <select id="sortSel" aria-label="ফলাফল সাজান">
+        <option value="fare">কম ভাড়া আগে</option>
+        <option value="time">দ্রুত আগে</option>
+        <option value="stops">কম স্টপেজ আগে</option>
+      </select>
+      <div class="seg" id="typeSeg" role="group" aria-label="বাসের ধরন">
+        <button type="button" data-type="all" class="on">সব বাস</button>
+        <button type="button" data-type="ac">এসি</button>
+        <button type="button" data-type="normal">সাধারণ</button>
+        <button type="button" data-type="women">♀ শুধু নারীদের পিংক</button>
+      </div>
+    </div>
+    <div class="toolbar result-actions">
+      <button type="button" class="tool-btn" id="showResultMap">মানচিত্র</button>
+      <button type="button" class="tool-btn" id="newSearchBtn">নতুন খোঁজ</button>
+      <button type="button" class="tool-btn" id="favBtn">☆ পছন্দে রাখুন</button>
+      <button type="button" class="tool-btn" id="copyBtn">রুট কপি করুন</button>
+      <span class="copy-msg" id="copyMsg">কপি হয়েছে</span>
+    </div>
+    <div id="resultBody"></div>
+  </section>
+
   <section id="mapSec">
-    <h2>মানচিত্রে দেখুন</h2>
+    <div class="map-heading"><h2>মানচিত্রে দেখুন</h2><button type="button" class="tool-btn map-toggle" id="mapToggle" aria-expanded="true" aria-controls="mapContent">মানচিত্র লুকান <span aria-hidden="true">▴</span></button></div>
+    <div id="mapContent">
     <p class="sub">ঢাকার প্রধান স্টপেজ, টার্মিনাল আর মেট্রো স্টেশন মানচিত্রে দেওয়া আছে। যেকোনো পিনে চাপ দিয়ে সেখান থেকে যাত্রা শুরু করুন বা সেখানে যাওয়ার বাস খুঁজুন। বাস খুঁজলে রুটের পথ মানচিত্রে এঁকে দেখাবে। গোলাপি রেখা মানেই <b>শুধু নারীদের পিংক বাস</b>।</p>
     <div class="toolbar" style="margin-bottom:12px">
       <div class="seg" id="mapSeg" role="group" aria-label="মানচিত্রে কী দেখাবেন">
@@ -188,36 +226,7 @@ var m=document.getElementById('themeColor');if(m)m.setAttribute('content',meta[t
       <span><i class="lg-pink-route"></i>♀ পিংক রুট (শুধু নারীদের)</span>
     </div>
     <p class="note" style="margin-top:8px">মানচিত্রে স্টপেজের অবস্থান <b>আনুমানিক</b> — রেখাটি স্টপেজ থেকে স্টপেজে যাওয়ার ধারণা দেয়, রাস্তা ধরে হুবহু পথ নয়। কোনো স্টপেজের সঠিক অবস্থান জানা না থাকলে কাছের জানা স্টপেজের মাঝে অনুমান করে বসানো হয়েছে। লাইন দিয়ে চলা বাসের চিহ্নটি লাইভ অবস্থান নয় — শুধু রুটের পথ বোঝাতে। থিম বদলালে মানচিত্রের ধরনও বদলে যাবে।</p>
-  </section>
-
-  <section id="results" aria-live="polite">
-    <div class="result-head">
-      <h2 id="resultTitle">বাসগুলো</h2>
-      <span class="count" id="resultCount"></span>
     </div>
-    <p class="sub"><b>ভাড়া আনুমানিক — শুধু ধারণা, আসল ভাড়া বাসে উঠে নিশ্চিত করুন।</b> ছাত্র হলেও সর্বনিম্ন ভাড়া ৳১০। সময়ও আনুমানিক — যানজট অনুযায়ী কম-বেশি হতে পারে। কার্ডে চাপ দিলে পুরো রুট দেখতে পারবেন।</p>
-    <div class="result-summary" id="resultSummary" aria-live="polite"></div>
-    <div class="toolbar">
-      <label for="sortSel">সাজান:</label>
-      <select id="sortSel" aria-label="ফলাফল সাজান">
-        <option value="fare">কম ভাড়া আগে</option>
-        <option value="time">দ্রুত আগে</option>
-        <option value="stops">কম স্টপেজ আগে</option>
-      </select>
-      <div class="seg" id="typeSeg" role="group" aria-label="বাসের ধরন">
-        <button type="button" data-type="all" class="on">সব বাস</button>
-        <button type="button" data-type="ac">এসি</button>
-        <button type="button" data-type="normal">সাধারণ</button>
-        <button type="button" data-type="women">♀ শুধু নারীদের পিংক</button>
-      </div>
-    </div>
-    <div class="toolbar">
-      <button type="button" class="tool-btn" id="newSearchBtn">নতুন খোঁজ</button>
-      <button type="button" class="tool-btn" id="favBtn">☆ পছন্দে রাখুন</button>
-      <button type="button" class="tool-btn" id="copyBtn">রুট কপি করুন</button>
-      <span class="copy-msg" id="copyMsg">কপি হয়েছে</span>
-    </div>
-    <div id="resultBody"></div>
   </section>
 
   <section id="areas">
